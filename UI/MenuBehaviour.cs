@@ -1,3 +1,4 @@
+using Il2CppInterop.Runtime;
 using NyxoMenu.Configuration;
 using NyxoMenu.Host;
 using NyxoMenu.MemoryAI;
@@ -21,6 +22,7 @@ public sealed class MenuBehaviour : MonoBehaviour
     private RoundMemoryService _memory = null!;
     private StatisticsService _stats = null!;
     private RoundStore _store = null!;
+    private GUI.WindowFunction? _drawWindowCallback;
     private readonly string[] _tabs = { "Dashboard", "Host", "Non-host", "Memory AI", "Statistics", "Settings" };
     private string _input = "";
 
@@ -42,7 +44,8 @@ public sealed class MenuBehaviour : MonoBehaviour
         if (!_visible) return;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Mathf.Clamp(PluginConfig.Scale.Value, .75f, 1.5f), Mathf.Clamp(PluginConfig.Scale.Value, .75f, 1.5f), 1));
         Theme.Apply();
-        _window = GUILayout.Window(654210, _window, DrawWindow, "NYXOMENU   /   1.0", GUILayout.MinWidth(680), GUILayout.MinHeight(500));
+        _drawWindowCallback ??= DelegateSupport.ConvertDelegate<GUI.WindowFunction>(new Action<int>(DrawWindow));
+        _window = GUILayout.Window(654210, _window, _drawWindowCallback, "NYXOMENU   /   1.0", GUILayout.MinWidth(680), GUILayout.MinHeight(500));
         GUI.matrix = Matrix4x4.identity;
     }
 
